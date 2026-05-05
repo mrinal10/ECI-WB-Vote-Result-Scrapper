@@ -1,0 +1,8 @@
+services:
+  vote-scraper:
+    build: .
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./data:/app/data   # persists NDJSON files on host
+    restart: unless-stopped

@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECI Results 2026 — West Bengal</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f1117; --surface: #1a1d27; --border: #2a2d3e;
+    --accent: #4f8ef7; --green: #22c55e; --yellow: #facc15;
+    --muted: #6b7280; --text: #e2e8f0;
+    --bjp: #f97316; --tmc: #22c55e;
+  }
+  body { background: var(--bg); color: var(--text); font-family: system-ui, sans-serif; font-size: 14px; }
+
+  header {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  header h1 { font-size: 15px; font-weight: 600; flex: 1; }
+  #last-updated { font-size: 11px; color: var(--muted); }
+  .badge { font-size: 11px; padding: 2px 8px; border-radius: 99px; background: #14532d; color: var(--green); }
+
+  .toolbar {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    padding: 10px 24px; border-bottom: 1px solid var(--border); background: var(--surface);
+  }
+  label { font-size: 12px; color: var(--muted); white-space: nowrap; }
+  input[type=text], select {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 6px 10px; border-radius: 6px; font-size: 13px;
+  }
+  input[type=text] { min-width: 260px; }
+  select { min-width: 160px; cursor: pointer; }
+  input:focus, select:focus { outline: none; border-color: var(--accent); }
+
+  .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  main { padding: 20px 24px; display: flex; flex-direction: column; gap: 20px; }
+
+  .summary { display: flex; gap: 12px; flex-wrap: wrap; }
+  .stat-card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 18px; flex: 1; min-width: 150px; }
+  .stat-card .lbl { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  .stat-card .val { font-size: 20px; font-weight: 700; }
+
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .card-header { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+  .card-title { font-weight: 600; font-size: 13px; }
+  #row-count { font-size: 11px; color: var(--muted); }
+
+  .table-wrap { overflow-x: auto; }
+  table { width: 100%; border-collapse: collapse; min-width: 900px; }
+  th {
+    padding: 8px 12px; text-align: left; font-size: 11px; font-weight: 600;
+    color: var(--muted); text-transform: uppercase; letter-spacing: .05em;
+    border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none;
+  }
+  th:hover { color: var(--text); }
+  th.sorted { color: var(--accent); }
+  td { padding: 9px 12px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tbody tr { cursor: pointer; transition: background .1s; }
+  tbody tr:hover td { background: #ffffff0d; }
+
+  .chip { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; }
+  .chip-green { background: #14532d; color: var(--green); }
+  .chip-yellow { background: #422006; color: var(--yellow); }
+  .chip-muted { background: var(--border); color: var(--muted); }
+  .party-bjp { color: var(--bjp); font-weight: 600; }
+  .party-tmc { color: var(--tmc); font-weight: 600; }
+
+  .margin-bar-wrap { display: flex; align-items: center; gap: 6px; }
+  .margin-bar { height: 6px; border-radius: 99px; background: var(--accent); min-width: 2px; }
+
+  .pagination { display: flex; gap: 6px; align-items: center; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid var(--border); }
+  .pg-btn { background: var(--border); border: none; color: var(--text); padding: 4px 10px; border-radius: 5px; cursor: pointer; font-size: 12px; }
+  .pg-btn:hover { background: var(--accent); }
+  .pg-btn:disabled { opacity: .3; cursor: default; }
+  #pg-info { font-size: 12px; color: var(--muted); }
+
+  .empty { text-align: center; padding: 48px; color: var(--muted); }
+
+  /* Tabs */
+  .tabs { display: flex; gap: 0; background: var(--surface); border-bottom: 1px solid var(--border); padding: 0 24px; }
+  .tab {
+    background: none; border: none; color: var(--muted); padding: 12px 18px;
+    font-size: 13px; font-weight: 500; cursor: pointer; border-bottom: 2px solid transparent;
+    transition: color .15s;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* District banner */
+  .db-chip {
+    display: flex; align-items: center; gap: 6px;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 5px 12px; white-space: nowrap;
+  }
+  .db-lbl { font-size: 11px; color: var(--muted); }
+  .db-val { font-size: 14px; font-weight: 700; }
+  .db-sep { color: var(--border); }
+
+  /* District table */
+  .district-bar-wrap { display: flex; gap: 2px; height: 18px; border-radius: 4px; overflow: hidden; min-width: 120px; }
+  .district-bar-bjp { background: var(--bjp); }
+  .district-bar-tmc { background: var(--tmc); }
+  .district-bar-other { background: var(--muted); }
+
+  /* ── Modal ── */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: #00000099; z-index: 100;
+    align-items: center; justify-content: center;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .modal {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; width: min(820px, 96vw); max-height: 90vh;
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+
+  .modal-header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    padding: 18px 20px 14px; border-bottom: 1px solid var(--border); gap: 12px;
+  }
+  .modal-title { font-size: 18px; font-weight: 700; }
+  .modal-subtitle { font-size: 12px; color: var(--muted); margin-top: 3px; }
+  .modal-close {
+    background: none; border: none; color: var(--muted); font-size: 22px;
+    cursor: pointer; line-height: 1; padding: 2px 6px; border-radius: 6px; flex-shrink: 0;
+  }
+  .modal-close:hover { background: var(--border); color: var(--text); }
+
+  .modal-body { overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+
+  /* head-to-head */
+  .h2h {
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px;
+    background: var(--bg); border-radius: 10px; padding: 16px;
+  }
+  .h2h-side { display: flex; flex-direction: column; gap: 4px; }
+  .h2h-side.right { text-align: right; }
+  .h2h-party { font-size: 11px; font-weight: 700; letter-spacing: .06em; }
+  .h2h-name { font-size: 15px; font-weight: 600; }
+  .h2h-vs { font-size: 13px; color: var(--muted); font-weight: 600; }
+
+  .detail-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px;
+  }
+  .detail-item { background: var(--bg); border-radius: 8px; padding: 10px 14px; }
+  .detail-item .lbl { font-size: 11px; color: var(--muted); margin-bottom: 3px; }
+  .detail-item .val { font-size: 16px; font-weight: 700; }
+
+  .chart-section { }
+  .chart-section-title { font-size: 12px; font-weight: 600; color: var(--muted); margin-bottom: 10px; text-transform: uppercase; letter-spacing: .05em; }
+  .chart-wrap { overflow-x: auto; }
+  .modal-spinner { text-align: center; padding: 32px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🗳 ECI — General Election Assembly Constituencies: Trends & Results May-2026 · West Bengal</h1>
+  <span id="last-updated"></span>
+  <span class="badge">● LIVE</span>
+</header>
+
+<div class="tabs">
+  <button class="tab active" data-tab="results">Constituency Results</button>
+  <button class="tab" data-tab="districts">District Summary</button>
+</div>
+
+<div class="toolbar" id="toolbar">
+  <label>Constituency</label>
+  <input type="text" id="search" placeholder="Search by name, candidate, party…" autofocus>
+  <label>District</label>
+  <select id="district-sel">
+    <option value="">All Districts</option>
+  </select>
+  <label>Status</label>
+  <select id="status-sel">
+    <option value="">All</option>
+    <option value="progress">In Progress</option>
+    <option value="declared">Result Declared</option>
+  </select>
+  <span id="loading" class="spinner" style="display:none"></span>
+</div>
+
+<!-- District banner (shown when a district is selected) -->
+<div id="district-banner" style="display:none; padding:10px 24px; background:#12151f; border-bottom:1px solid var(--border);">
+  <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+    <div style="font-size:13px; font-weight:700; color:var(--text)" id="db-name"></div>
+    <div style="display:flex; gap:10px; flex-wrap:wrap; flex:1">
+      <div class="db-chip"><span class="db-lbl">Seats</span><span class="db-val" id="db-total"></span></div>
+      <div class="db-chip" style="border-color:#f9731640">
+        <span class="db-lbl" style="color:var(--bjp)">BJP Won</span>
+        <span class="db-val" style="color:var(--bjp)" id="db-bjp-won"></span>
+        <span class="db-sep">·</span>
+        <span class="db-lbl" style="color:var(--bjp);font-size:10px">Leading</span>
+        <span style="color:var(--bjp);font-size:12px" id="db-bjp-lead"></span>
+      </div>
+      <div class="db-chip" style="border-color:#22c55e40">
+        <span class="db-lbl" style="color:var(--tmc)">TMC Won</span>
+        <span class="db-val" style="color:var(--tmc)" id="db-tmc-won"></span>
+        <span class="db-sep">·</span>
+        <span class="db-lbl" style="color:var(--tmc);font-size:10px">Leading</span>
+        <span style="color:var(--tmc);font-size:12px" id="db-tmc-lead"></span>
+      </div>
+      <div class="db-chip">
+        <span class="db-lbl">Others</span>
+        <span class="db-val" id="db-other"></span>
+      </div>
+      <div class="db-chip" style="flex:1; min-width:120px; padding:6px 10px;">
+        <div class="district-bar-wrap" id="db-bar" style="height:14px"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <div class="summary">
+    <div class="stat-card"><div class="lbl">Total</div><div class="val" id="s-total">—</div></div>
+    <div class="stat-card" style="border-color:#f9731640">
+      <div class="lbl" style="color:var(--bjp)">BJP · Won</div>
+      <div class="val" style="color:var(--bjp);font-size:28px" id="s-bjp-won">—</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">Leading <span style="font-size:13px;font-weight:600;color:var(--bjp)" id="s-bjp-lead">—</span></div>
+    </div>
+    <div class="stat-card" style="border-color:#22c55e40">
+      <div class="lbl" style="color:var(--tmc)">TMC · Won</div>
+      <div class="val" style="color:var(--tmc);font-size:28px" id="s-tmc-won">—</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">Leading <span style="font-size:13px;font-weight:600;color:var(--tmc)" id="s-tmc-lead">—</span></div>
+    </div>
+    <div class="stat-card">
+      <div class="lbl">Others · Won</div>
+      <div class="val" style="font-size:28px" id="s-other-won">—</div>
+      <div style="font-size:11px;color:var(--muted);margin-top:6px">Leading <span style="font-size:13px;font-weight:600" id="s-other-lead">—</span></div>
+    </div>
+    <div class="stat-card"><div class="lbl">Avg Margin</div><div class="val" id="s-margin">—</div></div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">Results <span style="font-size:11px;color:var(--muted);font-weight:400">— click any row for details</span></span>
+      <span id="row-count"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th data-col="constituency">Constituency</th>
+            <th data-col="const_no">No.</th>
+            <th data-col="leading_candidate">Leading Candidate</th>
+            <th data-col="leading_party">Leading Party</th>
+            <th data-col="trailing_candidate">Trailing Candidate</th>
+            <th data-col="trailing_party">Trailing Party</th>
+            <th data-col="margin">Margin</th>
+            <th data-col="round">Round</th>
+            <th data-col="status">Status</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="pagination">
+      <button class="pg-btn" id="pg-prev">‹ Prev</button>
+      <span id="pg-info"></span>
+      <button class="pg-btn" id="pg-next">Next ›</button>
+    </div>
+  </div>
+</main>
+
+<!-- District panel -->
+<div id="district-panel" style="display:none; padding:20px 24px;">
+  <div class="card">
+    <div class="card-header">
+      <span class="card-title">District-wise Party Tally</span>
+      <span id="d-updated" style="font-size:11px;color:var(--muted)"></span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>District</th>
+            <th>Seats</th>
+            <th data-sort="bjp" style="color:var(--bjp)">BJP Leading</th>
+            <th style="color:var(--bjp)">BJP Won</th>
+            <th data-sort="tmc" style="color:var(--tmc)">TMC Leading</th>
+            <th style="color:var(--tmc)">TMC Won</th>
+            <th>Others</th>
+            <th>Split</th>
+          </tr>
+        </thead>
+        <tbody id="district-tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-backdrop" id="modal-backdrop">
+  <div class="modal" role="dialog" aria-modal="true">
+    <div class="modal-header">
+      <div>
+        <div class="modal-title" id="m-title"></div>
+        <div class="modal-subtitle" id="m-subtitle"></div>
+      </div>
+      <button class="modal-close" id="modal-close" aria-label="Close">×</button>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <div class="modal-spinner">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const PER_PAGE = 25;
+let allRows = [];
+let filteredRows = [];
+let sortCol = 'const_no';
+let sortAsc = true;
+let currentPage = 1;
+let refreshTimer = null;
+
+// ── Drill from district table into results tab ──
+function drillDistrict(district) {
+  // Switch to results tab
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelector('.tab[data-tab="results"]').classList.add('active');
+  document.getElementById('toolbar').style.display       = '';
+  document.querySelector('main').style.display           = '';
+  document.getElementById('district-panel').style.display = 'none';
+  // Set district filter and apply
+  document.getElementById('district-sel').value = district;
+  applyFilters();
+}
+
+// ── Tab switching ──
+function initTabs() {
+  document.querySelectorAll('.tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      const name = tab.dataset.tab;
+      document.getElementById('toolbar').style.display    = name === 'results'  ? '' : 'none';
+      document.querySelector('main').style.display        = name === 'results'  ? '' : 'none';
+      document.getElementById('district-panel').style.display = name === 'districts' ? '' : 'none';
+      if (name === 'districts') loadDistricts();
+    });
+  });
+}
+
+async function loadDistricts() {
+  const res = await fetch('/api/districts');
+  if (!res.ok) return;
+  const rows = await res.json();
+  document.getElementById('d-updated').textContent = 'Updated: ' + new Date().toLocaleTimeString();
+
+  document.getElementById('district-tbody').innerHTML = rows.map(d => {
+    // clicking a district row switches to results tab filtered by that district
+    const total = d.total || 1;
+    const bjpW = Math.round(d.bjp_leading / total * 100);
+    const tmcW = Math.round(d.tmc_leading / total * 100);
+    const othW = Math.max(0, 100 - bjpW - tmcW);
+    return `<tr style="cursor:pointer" onclick="drillDistrict('${d.district.replace(/'/g,"\\'")}')">
+      <td><strong>${d.district}</strong> <span style="font-size:11px;color:var(--muted)">↗</span></td>
+      <td style="color:var(--muted)">${d.total}</td>
+      <td style="color:var(--bjp);font-weight:600">${d.bjp_leading}</td>
+      <td style="color:var(--bjp)">${d.bjp_won}</td>
+      <td style="color:var(--tmc);font-weight:600">${d.tmc_leading}</td>
+      <td style="color:var(--tmc)">${d.tmc_won}</td>
+      <td style="color:var(--muted)">${d.other_leading}${d.other_won > 0 ? ` (${d.other_won} won)` : ''}</td>
+      <td>
+        <div class="district-bar-wrap">
+          ${bjpW > 0 ? `<div class="district-bar-bjp" style="flex:${bjpW}" title="BJP ${bjpW}%"></div>` : ''}
+          ${tmcW > 0 ? `<div class="district-bar-tmc" style="flex:${tmcW}" title="TMC ${tmcW}%"></div>` : ''}
+          ${othW > 0 ? `<div class="district-bar-other" style="flex:${othW}" title="Others ${othW}%"></div>` : ''}
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+}
+
+// ── Init ──
+async function init() {
+  initTabs();
+  document.getElementById('search').addEventListener('input', applyFilters);
+  document.getElementById('district-sel').addEventListener('change', applyFilters);
+  document.getElementById('status-sel').addEventListener('change', applyFilters);
+  document.getElementById('pg-prev').addEventListener('click', () => { currentPage--; renderTable(); });
+  document.getElementById('pg-next').addEventListener('click', () => { currentPage++; renderTable(); });
+  document.getElementById('modal-close').addEventListener('click', closeModal);
+  document.getElementById('modal-backdrop').addEventListener('click', e => {
+    if (e.target === e.currentTarget) closeModal();
+  });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  document.querySelectorAll('th[data-col]').forEach(th => {
+    th.addEventListener('click', () => {
+      const col = th.dataset.col;
+      sortAsc = sortCol === col ? !sortAsc : true;
+      sortCol = col;
+      document.querySelectorAll('th').forEach(t => t.classList.remove('sorted'));
+      th.classList.add('sorted');
+      applyFilters();
+    });
+  });
+  document.querySelector('th[data-col="const_no"]').classList.add('sorted');
+  loadAll();
+}
+
+// ── Data ──
+async function loadAll() {
+  clearTimeout(refreshTimer);
+  setLoading(true);
+  try {
+    const res = await fetch('/api/all');
+    if (!res.ok) {
+      document.getElementById('tbody').innerHTML = `<tr><td colspan="9" class="empty">No data yet — scraper is running…</td></tr>`;
+      return;
+    }
+    const data = await res.json();
+    allRows = data.rows || [];
+    if (data.fetched_at)
+      document.getElementById('last-updated').textContent = 'Updated: ' + new Date(data.fetched_at).toLocaleTimeString();
+    updateSummary(allRows);
+    populateDistrictDropdown(allRows);
+    applyFilters();
+  } catch(e) { console.error(e); }
+  finally { setLoading(false); }
+  refreshTimer = setTimeout(loadAll, 30_000);
+}
+
+// ── District banner ──
+function updateDistrictBanner(district, rows) {
+  const banner = document.getElementById('district-banner');
+  if (!district) { banner.style.display = 'none'; return; }
+
+  let bjpLead = 0, bjpWon = 0, tmcLead = 0, tmcWon = 0, otherLead = 0, otherWon = 0;
+  rows.forEach(r => {
+    const lp = (r.leading_party || '').toLowerCase();
+    const won = isWon(r.status);
+    if (lp.includes('bharatiya janata'))     { if (won) bjpWon++; else bjpLead++; }
+    else if (lp.includes('trinamool')) { if (won) tmcWon++; else tmcLead++; }
+    else                               { if (won) otherWon++; else otherLead++; }
+  });
+
+  const total = rows.length || 1;
+  const bjpW  = Math.round(bjpLead  / total * 100);
+  const tmcW  = Math.round(tmcLead  / total * 100);
+  const othW  = Math.max(0, 100 - bjpW - tmcW);
+
+  document.getElementById('db-name').textContent     = district;
+  document.getElementById('db-total').textContent    = rows.length;
+  document.getElementById('db-bjp-lead').textContent = bjpLead;
+  document.getElementById('db-bjp-won').textContent  = bjpWon;
+  document.getElementById('db-tmc-lead').textContent = tmcLead;
+  document.getElementById('db-tmc-won').textContent  = tmcWon;
+  document.getElementById('db-other').textContent    = `${otherLead}${otherWon ? ` (${otherWon} won)` : ''}`;
+  document.getElementById('db-bar').innerHTML =
+    (bjpW  > 0 ? `<div class="district-bar-bjp"   style="flex:${bjpW}"  title="BJP ${bjpW}%"></div>`  : '') +
+    (tmcW  > 0 ? `<div class="district-bar-tmc"   style="flex:${tmcW}"  title="TMC ${tmcW}%"></div>`  : '') +
+    (othW  > 0 ? `<div class="district-bar-other" style="flex:${othW}"  title="Others ${othW}%"></div>` : '');
+
+  banner.style.display = '';
+}
+
+// ── District dropdown ──
+function populateDistrictDropdown(rows) {
+  const sel = document.getElementById('district-sel');
+  const current = sel.value;
+  const districts = [...new Set(rows.map(r => r.district).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">All Districts</option>' +
+    districts.map(d => `<option value="${d}"${d === current ? ' selected' : ''}>${d}</option>`).join('');
+}
+
+// ── Filter + Sort ──
+function applyFilters() {
+  const search   = document.getElementById('search').value.toLowerCase().trim();
+  const district = document.getElementById('district-sel').value;
+  const status   = document.getElementById('status-sel').value.toLowerCase();
+  filteredRows = allRows.filter(r => {
+    const ms = !search ||
+      r.constituency.toLowerCase().includes(search) ||
+      r.leading_candidate.toLowerCase().includes(search) ||
+      r.trailing_candidate.toLowerCase().includes(search) ||
+      r.leading_party.toLowerCase().includes(search) ||
+      r.trailing_party.toLowerCase().includes(search);
+    const md  = !district || r.district === district;
+    const mst = !status || r.status.toLowerCase().includes(status);
+    return ms && md && mst;
+  });
+  filteredRows.sort((a, b) => {
+    let av = a[sortCol] ?? '', bv = b[sortCol] ?? '';
+    if (sortCol === 'margin' || sortCol === 'const_no') {
+      av = parseInt(av) || 0; bv = parseInt(bv) || 0;
+      return sortAsc ? av - bv : bv - av;
+    }
+    return sortAsc ? String(av).localeCompare(String(bv)) : String(bv).localeCompare(String(av));
+  });
+  currentPage = 1;
+  renderTable();
+  // District banner uses only district-filtered rows (ignore name/status filter for accuracy)
+  const districtRows = !district ? [] : allRows.filter(r => r.district === district);
+  updateDistrictBanner(district, districtRows);
+}
+
+// ── Table ──
+function renderTable() {
+  const total = filteredRows.length;
+  const totalPages = Math.max(1, Math.ceil(total / PER_PAGE));
+  currentPage = Math.min(currentPage, totalPages);
+  const start = (currentPage - 1) * PER_PAGE;
+  const pageRows = filteredRows.slice(start, start + PER_PAGE);
+
+  document.getElementById('row-count').textContent = `${total} of ${allRows.length} constituencies`;
+  document.getElementById('pg-info').textContent = `Page ${currentPage} of ${totalPages}`;
+  document.getElementById('pg-prev').disabled = currentPage <= 1;
+  document.getElementById('pg-next').disabled = currentPage >= totalPages;
+
+  const maxMargin = Math.max(...filteredRows.map(r => parseInt(r.margin) || 0), 1);
+
+  if (!pageRows.length) {
+    document.getElementById('tbody').innerHTML = `<tr><td colspan="9" class="empty">No matching constituencies</td></tr>`;
+    return;
+  }
+
+  document.getElementById('tbody').innerHTML = pageRows.map(r => {
+    const margin = parseInt(r.margin) || 0;
+    const barW = Math.round(margin / maxMargin * 80);
+    const sl = (r.status || '').toLowerCase();
+    const chipCls = (sl.includes('won') || sl.includes('declared')) ? 'chip-green' : sl.includes('progress') ? 'chip-yellow' : 'chip-muted';
+    return `<tr data-const="${r.const_no}">
+      <td><strong>${r.constituency}</strong></td>
+      <td style="color:var(--muted)">${r.const_no}</td>
+      <td>${r.leading_candidate}</td>
+      <td>${partyTag(r.leading_party)}</td>
+      <td style="color:var(--muted)">${r.trailing_candidate}</td>
+      <td>${partyTag(r.trailing_party)}</td>
+      <td>
+        <div class="margin-bar-wrap">
+          <span>${fmt(margin)}</span>
+          <div class="margin-bar" style="width:${barW}px"></div>
+        </div>
+      </td>
+      <td style="color:var(--muted)">${r.round}</td>
+      <td><span class="chip ${chipCls}">${r.status}</span></td>
+    </tr>`;
+  }).join('');
+
+  // Row click → open modal
+  document.querySelectorAll('#tbody tr[data-const]').forEach(tr => {
+    tr.addEventListener('click', () => {
+      const row = allRows.find(r => r.const_no === tr.dataset.const);
+      if (row) openModal(row);
+    });
+  });
+}
+
+// ── Modal ──
+function openModal(row) {
+  document.getElementById('m-title').textContent = row.constituency;
+  document.getElementById('m-subtitle').textContent = `Constituency No. ${row.const_no}${row.district ? ' · ' + row.district : ''}`;
+  document.getElementById('modal-body').innerHTML = `<div class="modal-spinner">Loading trend…</div>`;
+  document.getElementById('modal-backdrop').classList.add('open');
+  document.body.style.overflow = 'hidden';
+
+  // Render static info immediately, load trend async
+  renderModalStatic(row);
+  loadModalTrend(row);
+}
+
+function closeModal() {
+  document.getElementById('modal-backdrop').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function renderModalStatic(row) {
+  const sl = (row.status || '').toLowerCase();
+  const chipCls = (sl.includes('won') || sl.includes('declared')) ? 'chip-green' : sl.includes('progress') ? 'chip-yellow' : 'chip-muted';
+  const lColor = partyColor(row.leading_party);
+  const tColor = partyColor(row.trailing_party);
+
+  document.getElementById('modal-body').innerHTML = `
+    <!-- Head to head -->
+    <div class="h2h">
+      <div class="h2h-side">
+        <div class="h2h-party" style="color:${lColor}">${partyShort(row.leading_party)} · LEADING</div>
+        <div class="h2h-name">${row.leading_candidate}</div>
+      </div>
+      <div class="h2h-vs">VS</div>
+      <div class="h2h-side right">
+        <div class="h2h-party" style="color:${tColor}">${partyShort(row.trailing_party)} · TRAILING</div>
+        <div class="h2h-name">${row.trailing_candidate}</div>
+      </div>
+    </div>
+
+    <!-- Stats grid -->
+    <div class="detail-grid">
+      <div class="detail-item">
+        <div class="lbl">Margin</div>
+        <div class="val">${fmt(parseInt(row.margin) || 0)}</div>
+      </div>
+      <div class="detail-item">
+        <div class="lbl">Round</div>
+        <div class="val">${row.round || '—'}</div>
+      </div>
+      <div class="detail-item">
+        <div class="lbl">Status</div>
+        <div class="val"><span class="chip ${chipCls}">${row.status}</span></div>
+      </div>
+    </div>
+
+    <!-- Trend chart -->
+    <div class="chart-section">
+      <div class="chart-section-title">Margin Trend</div>
+      <div class="chart-wrap" id="modal-chart-wrap">
+        <div class="modal-spinner">Loading trend data…</div>
+      </div>
+    </div>
+  `;
+}
+
+async function loadModalTrend(row) {
+  const res = await fetch(`/api/history?const_no=${encodeURIComponent(row.const_no)}`);
+  const wrap = document.getElementById('modal-chart-wrap');
+  if (!wrap) return;
+  if (!res.ok) { wrap.innerHTML = `<div class="empty">No trend data yet</div>`; return; }
+  const points = await res.json();
+  if (!points || points.length === 0) { wrap.innerHTML = `<div class="empty">No trend data yet</div>`; return; }
+
+  const canvas = document.createElement('canvas');
+  canvas.height = 220;
+  wrap.innerHTML = '';
+  wrap.appendChild(canvas);
+  canvas.width = wrap.clientWidth || 700;
+  renderChart(canvas, points);
+}
+
+// ── Chart ──
+function renderChart(canvas, points) {
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  if (!points || points.length < 1) {
+    ctx.fillStyle = '#6b7280'; ctx.font = '13px system-ui';
+    ctx.fillText('No trend data yet', 20, 110);
+    return;
+  }
+
+  const values = points.map(p => p.signed_margin || 0);
+  const labels = points.map(p => 'R' + (p.round || '').split('/')[0]);
+  const maxAbs = Math.max(...values.map(Math.abs), 1);
+
+  const pad = { top: 30, right: 20, bottom: 40, left: 75 };
+  const W = canvas.width - pad.left - pad.right;
+  const H = canvas.height - pad.top - pad.bottom;
+
+  // Fixed convention: BJP = positive (top), TMC = negative (bottom)
+  const bjpColor = '#f97316';
+  const tmcColor = '#22c55e';
+
+  const toY = v => pad.top + H / 2 - (v / maxAbs) * (H / 2);
+  const toX = i => pad.left + (points.length > 1 ? (i / (points.length - 1)) * W : W / 2);
+  const zeroY = toY(0);
+
+  // Party axis labels
+  ctx.font = 'bold 11px system-ui';
+  ctx.fillStyle = bjpColor;
+  ctx.fillText('BJP leads ▲', pad.left + 2, pad.top - 8);
+  ctx.fillStyle = tmcColor;
+  ctx.fillText('TMC leads ▼', pad.left + 2, pad.top + H + 22);
+
+  // Zero line
+  ctx.strokeStyle = '#4b5563'; ctx.lineWidth = 1; ctx.setLineDash([4, 3]);
+  ctx.beginPath(); ctx.moveTo(pad.left, zeroY); ctx.lineTo(pad.left + W, zeroY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Grid
+  for (let i = 1; i <= 2; i++) {
+    [1, -1].forEach(sign => {
+      const y = toY(sign * maxAbs * i / 2);
+      ctx.strokeStyle = '#2a2d3e'; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + W, y); ctx.stroke();
+      ctx.fillStyle = '#6b7280'; ctx.font = '10px system-ui';
+      ctx.fillText(fmt(Math.round(maxAbs * i / 2)), 2, y + 4);
+    });
+  }
+
+  // Fill area
+  if (points.length > 1) {
+    ctx.beginPath();
+    values.forEach((v, i) => i === 0 ? ctx.moveTo(toX(i), toY(v)) : ctx.lineTo(toX(i), toY(v)));
+    ctx.lineTo(toX(points.length - 1), zeroY);
+    ctx.lineTo(toX(0), zeroY);
+    ctx.closePath();
+    const grad = ctx.createLinearGradient(0, pad.top, 0, pad.top + H);
+    grad.addColorStop(0,   bjpColor + '55');
+    grad.addColorStop(0.5, '#ffffff00');
+    grad.addColorStop(1,   tmcColor + '55');
+    ctx.fillStyle = grad; ctx.fill();
+  }
+
+  // Line segments — color by who leads at that segment
+  for (let i = 1; i < points.length; i++) {
+    ctx.strokeStyle = values[i-1] >= 0 ? bjpColor : tmcColor;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(toX(i-1), toY(values[i-1])); ctx.lineTo(toX(i), toY(values[i])); ctx.stroke();
+  }
+
+  // Dots + margin labels
+  points.forEach((p, i) => {
+    const x = toX(i), y = toY(values[i]);
+    ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2);
+    ctx.fillStyle = values[i] >= 0 ? bjpColor : tmcColor; ctx.fill();
+    // margin value label above dot
+    ctx.fillStyle = '#9ca3af'; ctx.font = '10px system-ui';
+    ctx.fillText(fmt(Math.abs(values[i])), x - 10, y - 9);
+  });
+
+  // X labels (round-based)
+  ctx.fillStyle = '#6b7280'; ctx.font = '11px system-ui';
+  labels.forEach((lbl, i) => {
+    const x = toX(i);
+    ctx.fillText(lbl, x - ctx.measureText(lbl).width / 2, canvas.height - 6);
+  });
+}
+
+// ── Helpers ──
+function updateSummary(rows) {
+  let bjpLead = 0, bjpWon = 0, tmcLead = 0, tmcWon = 0, otherLead = 0, otherWon = 0;
+  const margins = [];
+
+  rows.forEach(r => {
+    const lp = (r.leading_party || '').toLowerCase();
+    const won = isWon(r.status);
+    const isBJP = lp.includes('bharatiya janata');
+    const isTMC = lp.includes('trinamool');
+    if (isBJP)      { if (won) bjpWon++; else bjpLead++; }
+    else if (isTMC) { if (won) tmcWon++; else tmcLead++; }
+    else            { if (won) otherWon++; else otherLead++; }
+    const m = parseInt(r.margin) || 0;
+    if (m > 0) margins.push(m);
+  });
+
+  const avg = margins.length ? Math.round(margins.reduce((a, b) => a + b, 0) / margins.length) : 0;
+  document.getElementById('s-total').textContent      = rows.length;
+  document.getElementById('s-bjp-lead').textContent   = bjpLead;
+  document.getElementById('s-bjp-won').textContent    = bjpWon;
+  document.getElementById('s-tmc-lead').textContent   = tmcLead;
+  document.getElementById('s-tmc-won').textContent    = tmcWon;
+  document.getElementById('s-other-lead').textContent = otherLead;
+  document.getElementById('s-other-won').textContent  = otherWon;
+  document.getElementById('s-margin').textContent     = fmt(avg);
+}
+
+const PARTY_RULES = [
+  { match: 'bharatiya janata party', short: 'BJP', cls: 'party-bjp' },
+  { match: 'all india trinamool congress', short: 'TMC', cls: 'party-tmc' },
+];
+function partyTag(name) {
+  const key = (name || '').toLowerCase();
+  const rule = PARTY_RULES.find(r => key.includes(r.match));
+  return rule ? `<span class="${rule.cls}">${rule.short}</span>` : (name || '—');
+}
+function partyColor(name) {
+  const k = (name || '').toLowerCase();
+  if (k.includes('bharatiya janata')) return '#f97316';
+  if (k.includes('trinamool'))        return '#22c55e';
+  return '#4f8ef7';
+}
+function partyShort(name) {
+  const k = (name || '').toLowerCase();
+  if (k.includes('bharatiya janata')) return 'BJP';
+  if (k.includes('trinamool'))        return 'TMC';
+  return (name || '').split(' ').map(w => w[0]).join('').toUpperCase().slice(0, 5) || name;
+}
+function isWon(status) { const s = (status || '').toLowerCase(); return s.includes('won') || s.includes('declared'); }
+function fmt(n) { return isNaN(n) || n === 0 ? '—' : n.toLocaleString('en-IN'); }
+function setLoading(on) { document.getElementById('loading').style.display = on ? 'inline-block' : 'none'; }
+
+init();
+</script>
+</body>
+</html>
